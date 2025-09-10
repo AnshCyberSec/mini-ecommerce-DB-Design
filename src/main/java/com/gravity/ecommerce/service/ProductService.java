@@ -1,12 +1,14 @@
 package com.gravity.ecommerce.service;
 
+import com.gravity.ecommerce.dto.ProductDTO;
+import com.gravity.ecommerce.exception.ResourceNotFoundException;
 import com.gravity.ecommerce.model.Product;
 import com.gravity.ecommerce.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -15,7 +17,11 @@ public class ProductService {
     private ProductRepository productRepository;
 
     // Create
-    public Product createProduct(Product product) {
+    @Transactional
+    public Product createProduct(ProductDTO dto) {
+        Product product = new Product();
+        product.setName(dto.getName());
+        product.setPrice(dto.getPrice());
         return productRepository.save(product);
     }
 
@@ -25,25 +31,26 @@ public class ProductService {
     }
 
     // Read by ID
-    public Optional<Product> getProductById(Long id) {
-        return productRepository.findById(id);
+    public Product getProductById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
     }
 
     // Update
-    public Optional<Product> updateProduct(Long id, Product updatedProduct) {
-        return productRepository.findById(id).map(product -> {
-            product.setName(updatedProduct.getName());
-            product.setPrice(updatedProduct.getPrice());
-            return productRepository.save(product);
-        });
+    @Transactional
+    public Product updateProduct(Long id, ProductDTO dto) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        product.setName(dto.getName());
+        product.setPrice(dto.getPrice());
+        return productRepository.save(product);
     }
 
     // Delete
-    public boolean deleteProduct(Long id) {
-        if (productRepository.existsById(id)) {
-            productRepository.deleteById(id);
-            return true;
-        }
-        return false;
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+        productRepository.delete(product);
     }
 }

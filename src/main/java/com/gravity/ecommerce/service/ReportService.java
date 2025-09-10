@@ -1,15 +1,15 @@
 package com.gravity.ecommerce.service;
 
-import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 @Service
 public class ReportService {
 
-    @SuppressWarnings("unused")
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -21,9 +21,7 @@ public class ReportService {
                 "JOIN o.orderItems oi " +
                 "JOIN oi.product p";
         Query query = entityManager.createQuery(jpql);
-        @SuppressWarnings("unchecked")
-        List<Object[]> result = query.getResultList();
-        return result;
+        return query.getResultList();
     }
 
     // Total spend per customer
@@ -35,9 +33,7 @@ public class ReportService {
                 "JOIN oi.product p " +
                 "GROUP BY c.name";
         Query query = entityManager.createQuery(jpql);
-        @SuppressWarnings("unchecked")
-        List<Object[]> result = query.getResultList();
-        return result;
+        return query.getResultList();
     }
 
     // Total sales per product
@@ -47,12 +43,10 @@ public class ReportService {
                 "JOIN oi.product p " +
                 "GROUP BY p.name";
         Query query = entityManager.createQuery(jpql);
-        @SuppressWarnings("unchecked")
-        List<Object[]> result = query.getResultList();
-        return result;
+        return query.getResultList();
     }
 
-    // Customers who ordered more than 3 times
+    // Customers with more than 3 orders
     public List<Object[]> getCustomersWithMoreThanThreeOrders() {
         String jpql = "SELECT c.name, COUNT(o.id) " +
                 "FROM Order o " +
@@ -60,8 +54,6 @@ public class ReportService {
                 "GROUP BY c.name " +
                 "HAVING COUNT(o.id) > 3";
         Query query = entityManager.createQuery(jpql);
-        @SuppressWarnings("unchecked")
-        List<Object[]> result = query.getResultList();
-        return result;
+        return query.getResultList();
     }
 }
