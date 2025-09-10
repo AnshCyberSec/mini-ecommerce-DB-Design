@@ -1,12 +1,14 @@
 package com.gravity.ecommerce.service;
 
+import com.gravity.ecommerce.dto.CustomerDTO;
+import com.gravity.ecommerce.exception.ResourceNotFoundException;
 import com.gravity.ecommerce.model.Customer;
 import com.gravity.ecommerce.repository.CustomerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CustomerService {
@@ -15,7 +17,11 @@ public class CustomerService {
     private CustomerRepository customerRepository;
 
     // Create
-    public Customer createCustomer(Customer customer) {
+    @Transactional
+    public Customer createCustomer(CustomerDTO dto) {
+        Customer customer = new Customer();
+        customer.setName(dto.getName());
+        customer.setEmail(dto.getEmail());
         return customerRepository.save(customer);
     }
 
@@ -25,25 +31,26 @@ public class CustomerService {
     }
 
     // Read by ID
-    public Optional<Customer> getCustomerById(Long id) {
-        return customerRepository.findById(id);
+    public Customer getCustomerById(Long id) {
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
     }
 
     // Update
-    public Optional<Customer> updateCustomer(Long id, Customer updatedCustomer) {
-        return customerRepository.findById(id).map(customer -> {
-            customer.setName(updatedCustomer.getName());
-            customer.setEmail(updatedCustomer.getEmail());
-            return customerRepository.save(customer);
-        });
+    @Transactional
+    public Customer updateCustomer(Long id, CustomerDTO dto) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
+        customer.setName(dto.getName());
+        customer.setEmail(dto.getEmail());
+        return customerRepository.save(customer);
     }
 
     // Delete
-    public boolean deleteCustomer(Long id) {
-        if (customerRepository.existsById(id)) {
-            customerRepository.deleteById(id);
-            return true;
-        }
-        return false;
+    @Transactional
+    public void deleteCustomer(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
+        customerRepository.delete(customer);
     }
 }
