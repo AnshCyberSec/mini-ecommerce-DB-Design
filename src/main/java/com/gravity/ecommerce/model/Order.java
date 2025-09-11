@@ -1,6 +1,8 @@
 package com.gravity.ecommerce.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.gravity.ecommerce.model.Customer;
+import com.gravity.ecommerce.model.OrderItem;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -10,13 +12,12 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.util.List;
 
-@Entity
-@Table(name = "orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(name = "orders")
 public class Order {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

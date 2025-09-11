@@ -3,10 +3,11 @@ package com.gravity.ecommerce.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
+
+@Getter
+@Setter
 @Entity
 @Table(name = "products")
 @Data

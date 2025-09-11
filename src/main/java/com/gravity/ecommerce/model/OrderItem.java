@@ -1,7 +1,8 @@
 package com.gravity.ecommerce.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.gravity.ecommerce.model.Order;
+import com.gravity.ecommerce.model.Product;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +25,6 @@ public class OrderItem {
     @ManyToOne
     @JoinColumn(name = "order_id", nullable = false)
     @JsonBackReference
-    @JsonIgnore
     private Order order;
 
     @NotNull(message = "Product is required")

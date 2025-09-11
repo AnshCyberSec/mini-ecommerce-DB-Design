@@ -1,7 +1,6 @@
 package com.gravity.ecommerce.controller;
 
 import com.gravity.ecommerce.service.ReportService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,8 +10,10 @@ import java.util.List;
 @RequestMapping("/api/reports")
 public class ReportController {
 
-    @Autowired
-    private ReportService reportService;
+    private final ReportService reportService;
+    public ReportController(ReportService reportService) {
+        this.reportService = reportService;
+    }
 
     @GetMapping("/orders-details")
     public ResponseEntity<List<Object[]>> getOrdersWithDetails() {

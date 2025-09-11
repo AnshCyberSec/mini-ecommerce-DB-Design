@@ -1,8 +1,7 @@
 package com.gravity.ecommerce.controller;
 
-import com.gravity.ecommerce.model.OrderItem;
+import com.gravity.ecommerce.dto.OrderItemDTO;
 import com.gravity.ecommerce.service.OrderItemService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,45 +11,40 @@ import java.util.List;
 @RequestMapping("/api/order-items")
 public class OrderItemController {
 
-    @Autowired
-    private OrderItemService orderItemService;
-
-    // Create order item
-    @PostMapping
-    public ResponseEntity<String> createOrderItem(@RequestBody OrderItem item) {
-        OrderItem saved = orderItemService.createOrderItem(item);
-        return ResponseEntity.ok("Order item created successfully with ID: " + saved.getId());
+    private final OrderItemService orderItemService;
+    public OrderItemController(OrderItemService orderItemService) {
+        this.orderItemService = orderItemService;
     }
 
-    // Read all order items
+    // Create
+    @PostMapping
+    public ResponseEntity<OrderItemDTO> createOrderItem(@RequestBody OrderItemDTO dto) {
+        return ResponseEntity.ok(orderItemService.createOrderItem(dto));
+    }
+
+    // Read all
     @GetMapping
-    public ResponseEntity<List<OrderItem>> getAllOrderItems() {
+    public ResponseEntity<List<OrderItemDTO>> getAllOrderItems() {
         return ResponseEntity.ok(orderItemService.getAllOrderItems());
     }
 
-    // Read order item by ID
+    // Read by ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> getOrderItemById(@PathVariable Long id) {
-        return orderItemService.getOrderItemById(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.badRequest().body("Order item not found with ID: " + id));
+    public ResponseEntity<OrderItemDTO> getOrderItemById(@PathVariable Long id) {
+        return ResponseEntity.ok(orderItemService.getOrderItemById(id));
     }
 
-    // Update order item
+    // Update
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateOrderItem(@PathVariable Long id, @RequestBody OrderItem updatedItem) {
-        return orderItemService.updateOrderItem(id, updatedItem)
-                .map(i -> ResponseEntity.ok("Order item updated successfully"))
-                .orElseGet(() -> ResponseEntity.badRequest().body("Order item not found with ID: " + id));
+    public ResponseEntity<OrderItemDTO> updateOrderItem(@PathVariable Long id,
+                                                        @RequestBody OrderItemDTO dto) {
+        return ResponseEntity.ok(orderItemService.updateOrderItem(id, dto));
     }
 
-    // Delete order item
+    // Delete
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteOrderItem(@PathVariable Long id) {
-        boolean deleted = orderItemService.deleteOrderItem(id);
-        if (deleted) {
-            return ResponseEntity.ok("Order item deleted successfully");
-        }
-        return ResponseEntity.badRequest().body("Order item not found with ID: " + id);
+        orderItemService.deleteOrderItem(id);
+        return ResponseEntity.ok("Order item deleted successfully");
     }
 }

@@ -1,8 +1,7 @@
 package com.gravity.ecommerce.controller;
 
-import com.gravity.ecommerce.model.Product;
+import com.gravity.ecommerce.dto.ProductDTO;
 import com.gravity.ecommerce.service.ProductService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,45 +11,40 @@ import java.util.List;
 @RequestMapping("/api/products")
 public class ProductController {
 
-    @Autowired
-    private ProductService productService;
+    private final ProductService productService;
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
 
     // Create
     @PostMapping
-    public ResponseEntity<String> createProduct(@RequestBody Product product) {
-        Product saved = productService.createProduct(product);
-        return ResponseEntity.ok("Product created successfully with ID: " + saved.getId());
+    public ResponseEntity<ProductDTO> createProduct(@RequestBody ProductDTO dto) {
+        return ResponseEntity.ok(productService.createProduct(dto));
     }
 
     // Read all
     @GetMapping
-    public ResponseEntity<List<Product>> getAllProducts() {
+    public ResponseEntity<List<ProductDTO>> getAllProducts() {
         return ResponseEntity.ok(productService.getAllProducts());
     }
 
     // Read by ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> getProductById(@PathVariable Long id) {
-        return productService.getProductById(id)
-                .<ResponseEntity<?>>map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.badRequest().body("Product not found with ID: " + id));
+    public ResponseEntity<ProductDTO> getProductById(@PathVariable Long id) {
+        return ResponseEntity.ok(productService.getProductById(id));
     }
 
     // Update
     @PutMapping("/{id}")
-    public ResponseEntity<String> updateProduct(@PathVariable Long id, @RequestBody Product updatedProduct) {
-        return productService.updateProduct(id, updatedProduct)
-                .map(p -> ResponseEntity.ok("Product updated successfully"))
-                .orElseGet(() -> ResponseEntity.badRequest().body("Product not found with ID: " + id));
+    public ResponseEntity<ProductDTO> updateProduct(@PathVariable Long id,
+                                                    @RequestBody ProductDTO dto) {
+        return ResponseEntity.ok(productService.updateProduct(id, dto));
     }
 
     // Delete
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProduct(@PathVariable Long id) {
-        boolean deleted = productService.deleteProduct(id);
-        if (deleted) {
-            return ResponseEntity.ok("Product deleted successfully");
-        }
-        return ResponseEntity.badRequest().body("Product not found with ID: " + id);
+        productService.deleteProduct(id);
+        return ResponseEntity.ok("Product deleted successfully");
     }
 }

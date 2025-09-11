@@ -1,49 +1,65 @@
 package com.gravity.ecommerce.service;
 
+import com.gravity.ecommerce.dto.CustomerDTO;
+import com.gravity.ecommerce.exception.ResourceNotFoundException;
+import com.gravity.ecommerce.mapper.CustomerMapper;
 import com.gravity.ecommerce.model.Customer;
 import com.gravity.ecommerce.repository.CustomerRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class CustomerService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    private final CustomerRepository customerRepository;
+    private final CustomerMapper customerMapper;
+
+    public CustomerService(CustomerRepository customerRepository, CustomerMapper customerMapper) {
+        this.customerRepository = customerRepository;
+        this.customerMapper = customerMapper;
+    }
 
     // Create
-    public Customer createCustomer(Customer customer) {
-        return customerRepository.save(customer);
+    public CustomerDTO createCustomer(CustomerDTO dto) {
+        Customer customer = customerMapper.toEntity(dto);
+        Customer saved = customerRepository.save(customer);
+        return customerMapper.toDTO(saved);
     }
 
     // Read all
-    public List<Customer> getAllCustomers() {
-        return customerRepository.findAll();
+    public List<CustomerDTO> getAllCustomers() {
+        return customerRepository.findAll()
+                .stream()
+                .map(customerMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     // Read by ID
-    public Optional<Customer> getCustomerById(Long id) {
-        return customerRepository.findById(id);
+    public CustomerDTO getCustomerById(Long id) {
+        Customer customer = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
+        return customerMapper.toDTO(customer);
     }
 
     // Update
-    public Optional<Customer> updateCustomer(Long id, Customer updatedCustomer) {
-        return customerRepository.findById(id).map(customer -> {
-            customer.setName(updatedCustomer.getName());
-            customer.setEmail(updatedCustomer.getEmail());
-            return customerRepository.save(customer);
-        });
+    public CustomerDTO updateCustomer(Long id, CustomerDTO dto) {
+        Customer existing = customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with ID: " + id));
+
+        existing.setName(dto.getName());
+        existing.setEmail(dto.getEmail());
+
+        Customer updated = customerRepository.save(existing);
+        return customerMapper.toDTO(updated);
     }
 
     // Delete
-    public boolean deleteCustomer(Long id) {
-        if (customerRepository.existsById(id)) {
-            customerRepository.deleteById(id);
-            return true;
+    public void deleteCustomer(Long id) {
+        if (!customerRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Customer not found with ID: " + id);
         }
-        return false;
+        customerRepository.deleteById(id);
     }
 }
